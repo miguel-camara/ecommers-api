@@ -1,0 +1,95 @@
+package com.ecommerce.backend.config;
+
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import java.security.Key;
+import java.time.Instant;
+import java.util.Date;
+import java.util.function.Function;
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
+
+@Service
+public class JwtService {
+
+    private final SecretKey secretKey;
+    private final long expirationMs;
+
+    public JwtService(
+        @Value("${jwt.secret}") String secret,
+        @Value("${jwt.expiration}") long expirationMs
+    ) {
+        this.secretKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+        this.expirationMs = expirationMs;
+    }
+
+    public String generateToken(String email, String role) {
+        return Jwts.builder()
+            .subject(email)
+            .claim("role", role)
+            .issuedAt(new Date())
+            .expiration(new Date(System.currentTimeMillis() + expirationMs))
+            .signWith(secretKey)
+            .compact();
+    }
+
+    public String extractEmail(String token) {
+        return parseClaims(token).getSubject();
+    }
+
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+        // public boolean isTokenValid(String token) {
+        try {
+            final String email = extractEmail(token);
+            // parseClaims(token);
+            // return true;
+            return email.equals(userDetails.getUsername());
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private Claims parseClaims(String token) {
+        return Jwts.parser()
+            .verifyWith(secretKey)
+            .build()
+            .parseSignedClaims(token)
+            .getPayload();
+    }
+
+    // Extract expiration time from the token
+    public Instant getExpiration(String token) {
+        Claims claims = parseClaims(token);
+        Date expirationDate = claims.getExpiration();
+        return expirationDate.toInstant(); // Convert Date to Instant for modern time handling
+    }
+
+    public boolean isTokenExpired(String token) {
+        try {
+            Instant expiration = getExpiration(token);
+            Instant now = Instant.now(); // Current time in UTC
+            return expiration.isBefore(now); // true if expired
+        } catch (Exception e) {
+            // Handle errors: invalid token (signature, malformed), missing claims, etc.
+            // Treat invalid tokens as "expired" for safety
+            return true;
+        }
+    }
+
+    public boolean canTokenBeRenewed(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            Date expiration = claims.getExpiration();
+            long currentTime = System.currentTimeMillis();
+            return (
+                expiration.before(new Date(currentTime)) &&
+                expiration.getTime() + REFRESH_WINDOW > currentTime
+            );
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}
