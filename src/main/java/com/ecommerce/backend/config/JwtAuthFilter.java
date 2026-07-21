@@ -60,21 +60,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
             boolean isTokenValid = jwtService.isTokenValid(token, userDetails);
             boolean isTokenExpired = jwtService.isTokenExpired(token);
-            // boolean canBeRenewed = jwtService.canTokenBeRenewed(token);
+            boolean canBeRenewed = jwtService.canTokenBeRenewed(token);
 
-            if (!isTokenValid) {
-                // if (!isTokenValid || (isTokenExpired && !canBeRenewed)) {
+            // if (!isTokenValid) {
+            if (!isTokenValid || (isTokenExpired && !canBeRenewed)) {
                 log.debug("The JWT is not valid");
                 SecurityContextHolder.clearContext();
                 filterChain.doFilter(request, response);
                 return;
             }
 
-            // if (isTokenExpired) {
-            //     log.debug("The JWT is expired and is going to be renewed");
-            //     String newToken = jwtService.renewToken(jwt, userDetails);
-            //     response.setHeader("Authorization", "Bearer " + newToken);
-            // }
+            if (isTokenExpired) {
+                log.debug("The JWT is expired and is going to be renewed");
+                String newToken = jwtService.renewToken(token, userDetails);
+                response.setHeader("Authorization", "Bearer " + newToken);
+            }
 
             UsernamePasswordAuthenticationToken authToken =
                 new UsernamePasswordAuthenticationToken(
