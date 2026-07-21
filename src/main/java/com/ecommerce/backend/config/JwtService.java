@@ -3,10 +3,8 @@ package com.ecommerce.backend.config;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import java.security.Key;
 import java.time.Instant;
 import java.util.Date;
-import java.util.function.Function;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,6 +15,7 @@ public class JwtService {
 
     private final SecretKey secretKey;
     private final long expirationMs;
+    private static final long REFRESH_WINDOW = 1000 * 60 * 60 * 24 * 7;
 
     public JwtService(
         @Value("${jwt.secret}") String secret,
@@ -38,6 +37,10 @@ public class JwtService {
 
     public String extractEmail(String token) {
         return parseClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        return parseClaims(token).get("role", String.class);
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
@@ -91,5 +94,12 @@ public class JwtService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public String renewToken(String token, UserDetails userDetails) {
+        if (!canTokenBeRenewed(token)) {
+            throw new IllegalArgumentException("The JWT couldn't be renewed");
+        }
+        return generateToken(userDetails.getUsername(), extractRole(token));
     }
 }
