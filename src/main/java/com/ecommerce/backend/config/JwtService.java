@@ -15,14 +15,16 @@ public class JwtService {
 
     private final SecretKey secretKey;
     private final long expirationMs;
-    private static final long REFRESH_WINDOW = 1000 * 60 * 60 * 24 * 7;
+    private final long refreshWindows;
 
     public JwtService(
         @Value("${jwt.secret}") String secret,
-        @Value("${jwt.expiration}") long expirationMs
+        @Value("${jwt.expiration}") long expirationMs,
+        @Value("${jwt.refresh}") long refreshWindows
     ) {
         this.secretKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
         this.expirationMs = expirationMs;
+        this.refreshWindows = refreshWindows;
     }
 
     public String generateToken(String email, String role) {
@@ -89,7 +91,7 @@ public class JwtService {
             long currentTime = System.currentTimeMillis();
             return (
                 expiration.before(new Date(currentTime)) &&
-                expiration.getTime() + REFRESH_WINDOW > currentTime
+                expiration.getTime() + refreshWindows > currentTime
             );
         } catch (Exception e) {
             return false;
