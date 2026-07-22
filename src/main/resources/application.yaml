@@ -10,3 +10,4 @@ spring:
 jwt:
   secret: sX9pL2mN4qR7vW8zB5cF3jH6kY0tA1uE2iO4pS5dG7hJ8kL9zX3cV6bN2mQ1w
   expiration: 86400000
+  refresh: 604800000
