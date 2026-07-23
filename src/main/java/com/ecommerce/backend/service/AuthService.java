@@ -31,7 +31,7 @@ public class AuthService {
             .email(request.getEmail())
             .password(passwordEncoder.encode(request.getPassword()))
             .fullName(request.getFullName())
-            .role(Role.USER)
+            .role(Role.ADMIN)
             .build();
 
         userRepository.save(user);
