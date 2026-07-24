@@ -1,13 +1,10 @@
 package com.ecommerce.backend.config;
 
-// import lombok.AllArgsConstructor;
-// import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-// import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -26,10 +23,8 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-// @AllArgsConstructor
 public class SecurityConfig {
 
-    // private final JwtAuthFilter jwtAuthFilter;
     @Autowired
     private UserDetailsService userDetailsService;
 
@@ -47,10 +42,6 @@ public class SecurityConfig {
         throws Exception {
         return http
             .csrf(AbstractHttpConfigurer::disable)
-            // .csrf(csrf -> csrf.disable())
-            // .sessionManagement(session ->
-            //     session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            // )
             .authorizeHttpRequests(auth ->
                 auth
                     .requestMatchers("/api/auth/**")
@@ -66,15 +57,6 @@ public class SecurityConfig {
                     .anyRequest()
                     .authenticated()
             )
-            // .authorizeHttpRequests(auth ->
-            //     auth
-            //         .requestMatchers("/api/auth/**", "/api/products/**")
-            //         .permitAll()
-            //         .requestMatchers(HttpMethod.POST, "/api/products/**")
-            //         .hasAuthority("ADMIN")
-            //         .anyRequest()
-            //         .authenticated()
-            // )
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
@@ -84,31 +66,6 @@ public class SecurityConfig {
                 UsernamePasswordAuthenticationFilter.class
             )
             .build();
-
-        /*
-
-                return http
-                               .csrf(AbstractHttpConfigurer::disable)
-                               .authorizeHttpRequests(auth -> auth
-                                       .requestMatchers(
-                                               "/api/auth/**",
-                                               "/v3/api-docs/**",
-                                               "/swagger-ui/**",
-                                               "/swagger-ui.html",
-                                               "/proxy/**",
-                                               "/actuator/**"
-                                       ).permitAll()
-                                       //.hasAuthority("ADMIN")
-                                       .anyRequest().authenticated()
-                               )
-                               .sessionManagement(session ->
-                                       session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                               )
-                               .authenticationProvider(authenticationProvider)
-                               .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class)
-                               .build();
-
-                */
     }
 
     @Bean
