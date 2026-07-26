@@ -6,6 +6,10 @@ spring:
     name: ecommerce-backend
   profiles:
     active: dev
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
 
 jwt:
   secret: sX9pL2mN4qR7vW8zB5cF3jH6kY0tA1uE2iO4pS5dG7hJ8kL9zX3cV6bN2mQ1w
