@@ -34,7 +34,9 @@ public class ProductController {
         @RequestParam("file") MultipartFile file
     ) {
         if (file.isEmpty()) {
-            return ResponseEntity.badRequest().println("El archivo está vacío");
+            return ResponseEntity.badRequest().body("El archivo está vacío");
+            // return ResponseEntity.badRequest().eTag("El archivo está vacío");
+            // return ResponseEntity.badRequest().println("El archivo está vacío");
         }
 
         try {
